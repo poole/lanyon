@@ -1,6 +1,6 @@
 ---
 layout: post
-title: Taluha Hill Farm Resort
+title: Talula Hill Farm Resort
 categories: Together
 ---
 

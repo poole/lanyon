@@ -1,0 +1,7 @@
+{%- comment -%}One poster + title card. Pass post=, color= and optionally lazy=true.{%- endcomment -%}
+{%- capture _item_poster -%}{% include poster.html post=include.post %}{%- endcapture -%}
+<a class="item k-{{ include.color }}" href="{{ include.post.url | relative_url }}">
+  <span class="pic">{% if _item_poster != "" %}<img src="{{ _item_poster }}" alt="Poster for {{ include.post.title | escape }}"{% if include.lazy %} loading="lazy"{% endif %} decoding="async">{% endif %}<span class="mini" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3.5 1.5v11l9-5.5z" fill="currentColor"></path></svg></span></span>
+  <span class="t">{{ include.post.title }}</span>
+  <span class="bar" aria-hidden="true"></span>
+</a>

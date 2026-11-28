@@ -2,42 +2,88 @@
 layout: default
 title: Home
 ---
+{% include categories.html %}
+{% assign latest = site.posts.first %}
+{% capture latest_poster %}{% include poster.html post=latest %}{% endcapture %}
+{% assign title_letters = site.title | upcase | split: "" %}
 
-<div class="posts">
-  {% assign category_order = "Together,Chloe,Brian" | split: "," %}
+<div class="wrap">
+  <div class="frame">
 
-  {% for category_name in category_order %}
-    {% assign posts = site.categories[category_name] %}
-    {% if posts %}
-      <section class="category-section">
-        <h2 class="category-title">{{ category_name }}</h2>
-        {% assign sorted_posts = posts | sort: "date" | reverse %}
-        {% for post in sorted_posts %}
-          <article class="post-listing">
-            <h3 class="post-listing-title">
-              <a href="{{ post.url | absolute_url }}">{{ post.title }}</a>
-            </h3>
-          </article>
+    <section class="g hero" aria-label="Welcome">
+      <div class="cell hero-title">
+        <h1 class="word" aria-label="{{ site.title }}">{% for l in title_letters %}<span aria-hidden="true">{{ l }}</span>{% endfor %}<span class="dot" aria-hidden="true">.</span></h1>
+        <p class="tagline">{{ site.tagline }}</p>
+      </div>
+      <div class="red paintD hero-red" style="animation-delay: .2s"></div>
+      <div class="cell hero-photos" aria-hidden="true">
+        {% for c in all_cats limit: 3 %}
+          {% assign newest = site.categories[c] | sort: "date" | last %}
+          {% capture slot_poster %}{% include poster.html post=newest %}{% endcapture %}
+          <div class="photo p{{ forloop.index }}" data-photo-slot="{{ c | escape }}"><noscript><img src="{{ slot_poster }}" alt=""></noscript></div>
         {% endfor %}
-      </section>
-    {% endif %}
-  {% endfor %}
+      </div>
+      <div class="g hero-small">
+        <div class="cell"></div>
+        <div class="yellow paint" style="animation-delay: .45s"></div>
+      </div>
 
-  {% assign sorted_categories = site.categories | sort %}
-  {% for category in sorted_categories %}
-    {% assign category_name = category[0] %}
-    {% unless category_order contains category_name %}
-      <section class="category-section">
-        <h2 class="category-title">{{ category_name }}</h2>
-        {% assign posts = category[1] | sort: "date" | reverse %}
+      <a class="latest hero-latest" href="{{ latest.url | relative_url }}" aria-label="Latest memory: {{ latest.title | escape }}">
+        {% if latest_poster != "" %}<img src="{{ latest_poster }}" alt="Poster for {{ latest.title | escape }}">{% endif %}
+      </a>
+      <a class="blue paint hero-panel" href="{{ latest.url | relative_url }}" aria-hidden="true" tabindex="-1">
+        <span class="label">Latest memory</span>
+        <span class="hero-panel-title">{{ latest.title }}</span>
+        <span class="sq"><svg width="22" height="22" viewBox="0 0 14 14"><path d="M3.5 1.5v11l9-5.5z" fill="currentColor"></path></svg></span>
+      </a>
+    </section>
+
+    <div class="g tabs" role="tablist" aria-label="Categories">
+      {% for c in all_cats %}
+        <button class="tab k-{{ cat_colors[forloop.index0] }}" type="button" role="tab" id="tab-{{ c | slugify }}" aria-controls="{{ c | slugify }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" data-tab="{{ c | slugify }}">{{ c }}</button>
+      {% endfor %}
+    </div>
+
+    {% for c in all_cats %}
+      {% assign color = cat_colors[forloop.index0] %}
+      {% assign next_i = forloop.index0 | plus: 1 | modulo: 3 %}
+      {% assign palette = "red,yellow,blue" | split: "," %}
+      {% assign filler_color = palette[next_i] %}
+      {% assign posts = site.categories[c] | sort: "date" | reverse %}
+      {% assign rows = posts.size | plus: 2 | divided_by: 3 %}
+      {% assign spare = posts.size | modulo: 3 %}
+      <section class="g cat k-{{ color }}{% if forloop.first %} is-active{% endif %}" id="{{ c | slugify }}" aria-labelledby="heading-{{ c | slugify }}">
+        <div class="head" style="grid-row: span {{ rows }}">
+          <h2 id="heading-{{ c | slugify }}">{{ c }}</h2>
+        </div>
         {% for post in posts %}
-          <article class="post-listing">
-            <h3 class="post-listing-title">
-              <a href="{{ post.url | absolute_url }}">{{ post.title }}</a>
-            </h3>
-          </article>
+          {% include item.html post=post color=color lazy=true %}
         {% endfor %}
+        {% if spare == 1 %}
+          <div class="fill {{ filler_color }}" aria-hidden="true"></div>
+          <div class="fill cell" aria-hidden="true"></div>
+        {% elsif spare == 2 %}
+          <div class="fill {{ filler_color }}" aria-hidden="true"></div>
+        {% endif %}
+        {% assign odd = posts.size | modulo: 2 %}
+        {% if odd == 1 %}
+          <div class="fill-2col {{ filler_color }}" aria-hidden="true"></div>
+        {% endif %}
       </section>
-    {% endunless %}
-  {% endfor %}
+    {% endfor %}
+
+    <footer id="about" class="g site-about">
+      <div class="yellow"></div>
+      <div class="cell site-about-text">
+        <p>For all the wonderful and precious memories we created and hold dear.</p>
+        <span class="small-print">&copy; {{ site.time | date: '%Y' }} dewei.sg</span>
+      </div>
+      <div class="g site-about-side">
+        <div class="blue"></div>
+        <div class="cell"></div>
+      </div>
+    </footer>
+  </div>
 </div>
+
+{% include memories-data.html %}
