@@ -379,11 +379,13 @@ img, video { max-width: 100%; }
   margin: 0;
   font-size: clamp(44px, 7vw, 92px);
   font-weight: 900;
-  line-height: .9;
-  letter-spacing: -.04em;
-  text-transform: uppercase;
-  overflow-wrap: anywhere;
+  line-height: .95;
+  letter-spacing: -.035em;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
+/* With JS, long words shrink the title instead of breaking (memories.js) */
+.js .post-title { overflow-wrap: normal; hyphens: manual; }
 .post-meta { font-size: 17px; font-weight: 600; color: var(--muted); }
 .post-side { grid-template-rows: 1fr 1.6fr; }
 

@@ -187,4 +187,27 @@
     fromHash();
     if (!window.location.hash) activate(tabs[0].getAttribute("data-tab"));
   }
+
+  /* ---------- Long titles: shrink until every word fits on its line ---------- */
+  var fitEls = document.querySelectorAll("[data-fit]");
+  function fit() {
+    for (var f = 0; f < fitEls.length; f++) {
+      var el = fitEls[f];
+      el.style.fontSize = "";
+      var size = parseFloat(window.getComputedStyle(el).fontSize);
+      while (el.scrollWidth > el.clientWidth + 1 && size > 16) {
+        size -= 2;
+        el.style.fontSize = size + "px";
+      }
+    }
+  }
+  if (fitEls.length) {
+    fit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    var fitTimer;
+    window.addEventListener("resize", function () {
+      clearTimeout(fitTimer);
+      fitTimer = setTimeout(fit, 120);
+    });
+  }
 })();
