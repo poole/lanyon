@@ -1,0 +1,20 @@
+{%- comment -%}
+  Sets `all_cats` (Together, Chloe, Brian first, then any other category
+  alphabetically) and `cat_colors` (the primary each one owns, in the same
+  order: red, yellow, blue, repeating).
+{%- endcomment -%}
+{%- assign cat_order = "Together,Chloe,Brian" | split: "," -%}
+{%- assign all_cats = "" | split: "" -%}
+{%- for c in cat_order -%}
+  {%- if site.categories[c] -%}{%- assign all_cats = all_cats | push: c -%}{%- endif -%}
+{%- endfor -%}
+{%- assign sorted_site_cats = site.categories | sort -%}
+{%- for c in sorted_site_cats -%}
+  {%- unless cat_order contains c[0] -%}{%- assign all_cats = all_cats | push: c[0] -%}{%- endunless -%}
+{%- endfor -%}
+{%- assign palette = "red,yellow,blue" | split: "," -%}
+{%- assign cat_colors = "" | split: "" -%}
+{%- for c in all_cats -%}
+  {%- assign ci = forloop.index0 | modulo: 3 -%}
+  {%- assign cat_colors = cat_colors | push: palette[ci] -%}
+{%- endfor -%}

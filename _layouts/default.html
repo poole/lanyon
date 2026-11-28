@@ -1,28 +1,32 @@
 <!DOCTYPE html>
-<html lang="en-us">
+<html lang="en">
 
   {% include head.html %}
 
   <body>
+    <a class="skip" href="#main">Skip to content</a>
 
-    <!-- Wrap holds the main page content. -->
-    <div class="wrap">
-      <div class="masthead">
-        <div class="container">
-          <h3 class="masthead-title">
-            <a href="{{ site.baseurl }}/" title="Home">{{ site.title }}</a>
-            <br><small>{{ site.tagline }}</small></br>
-          </h3>
-        </div>
-      </div>
+    {% if page.layout == "post" or page.layout == "page" %}
+    <header class="site-header site-header--back">
+      <a class="back" href="{{ '/' | relative_url }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>All memories</a>
+      {% include theme-toggle.html %}
+    </header>
+    {% else %}
+    <header class="site-header">
+      <nav class="nav" aria-label="Main">
+        <a class="n1" href="{{ '/' | relative_url }}#together">Together</a>
+        <a class="n2" href="{{ '/' | relative_url }}#chloe">Chloe</a>
+        <a class="n3" href="{{ '/' | relative_url }}#brian">Brian</a>
+        <a class="n4" href="{{ '/about/' | relative_url }}">About</a>
+        {% include theme-toggle.html %}
+      </nav>
+    </header>
+    {% endif %}
 
-      <div class="container content">
-        {{ content }}
-      </div>
+    <main id="main">
+      {{ content }}
+    </main>
 
-      <footer class="site-footer">
-        <span>&copy; {{ site.time | date: '%Y' }} dewei.sg</span>
-      </footer>
-    </div>
+    <script src="{{ '/public/js/memories.js' | relative_url }}" defer></script>
   </body>
 </html>

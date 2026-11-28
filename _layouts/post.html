@@ -1,35 +1,119 @@
 ---
 layout: default
 ---
+{% include categories.html %}
+{% assign cat = page.categories | first %}
+{% assign palette = "red,yellow,blue" | split: "," %}
+{% assign color = "red" %}
+{% assign color_i = 0 %}
+{% for c in all_cats %}{% if c == cat %}{% assign color = cat_colors[forloop.index0] %}{% assign color_i = forloop.index0 | modulo: 3 %}{% endif %}{% endfor %}
+{% assign second_i = color_i | plus: 1 | modulo: 3 %}
+{% assign third_i = color_i | plus: 2 | modulo: 3 %}
+{% assign second_color = palette[second_i] %}
+{% assign third_color = palette[third_i] %}
 
-<div class="post">
-  <h1 class="post-title">{{ page.title }}</h1>
-  {{ content }}
+{% comment %} Previous = the next older video in this category, Next = the next newer one. {% endcomment %}
+{% assign cat_posts = site.categories[cat] | sort: "date" %}
+{% assign prev_post = nil %}
+{% assign next_post = nil %}
+{% for p in cat_posts %}
+  {% if p.url == page.url %}
+    {% unless forloop.first %}{% assign prev_i = forloop.index0 | minus: 1 %}{% assign prev_post = cat_posts[prev_i] %}{% endunless %}
+    {% unless forloop.last %}{% assign next_i = forloop.index0 | plus: 1 %}{% assign next_post = cat_posts[next_i] %}{% endunless %}
+  {% endif %}
+{% endfor %}
+
+{% comment %} Split the post into its video and the caption that follows it. {% endcomment %}
+{% assign video_html = "" %}
+{% assign caption_html = content %}
+{% if content contains "</video>" %}
+  {% assign video_parts = content | split: "</video>" %}
+  {% assign video_html = video_parts[0] | append: "</video>" %}
+  {% assign caption_html = content | remove_first: video_html %}
+  {% assign video_html = video_html | replace: "<!--more-->", "" | replace_first: "<video", '<video playsinline preload="metadata"' %}
+{% endif %}
+{% assign caption_text = caption_html | strip_html | strip %}
+
+<div class="wrap wrap--narrow k-{{ color }}">
+  <article class="frame">
+    <div class="g post-head">
+      <div class="cell post-title-cell rise">
+        <h1 class="post-title">{{ page.title }}</h1>
+        <span class="post-meta">{{ cat }} &middot; <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %B %Y" }}</time></span>
+      </div>
+      <div class="{{ color }} paintD" style="animation-delay: .15s"></div>
+      <div class="g post-side">
+        <div class="{{ second_color }} paint" style="animation-delay: .35s"></div>
+        <div class="cell"></div>
+      </div>
+    </div>
+
+    <figure class="film">
+      {% if video_html != "" %}<div class="player">{{ video_html }}</div>{% endif %}
+      {% if caption_text != "" %}<figcaption class="caption">{{ caption_html }}</figcaption>{% endif %}
+    </figure>
+  </article>
+
+  {% if prev_post or next_post %}
+  <nav class="frame post-nav" aria-label="More in {{ cat | escape }}">
+    <div class="g">
+      {% if prev_post %}
+        <a class="pn prev" href="{{ prev_post.url | relative_url }}"><small><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>Previous</small><span class="pn-title">{{ prev_post.title }}</span><i class="bar" aria-hidden="true"></i></a>
+      {% else %}
+        <div class="cell" aria-hidden="true"></div>
+      {% endif %}
+      <div class="{{ third_color }}" aria-hidden="true"></div>
+      {% if next_post %}
+        <a class="pn next" href="{{ next_post.url | relative_url }}"><small>Next<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></small><span class="pn-title">{{ next_post.title }}</span><i class="bar" aria-hidden="true"></i></a>
+      {% else %}
+        <div class="cell" aria-hidden="true"></div>
+      {% endif %}
+    </div>
+  </nav>
+  {% endif %}
+
+  {% comment %}
+    Keep exploring is picked in the browser on every visit (see memories.js).
+    Without JavaScript it shows the newest other video from each category.
+  {% endcomment %}
+  {% assign exclude = page.url %}
+  {% assign exclude_rel = page.url | relative_url %}
+  {% if prev_post %}{% assign exclude = exclude | append: " " | append: prev_post.url %}{% assign _u = prev_post.url | relative_url %}{% assign exclude_rel = exclude_rel | append: " " | append: _u %}{% endif %}
+  {% if next_post %}{% assign exclude = exclude | append: " " | append: next_post.url %}{% assign _u = next_post.url | relative_url %}{% assign exclude_rel = exclude_rel | append: " " | append: _u %}{% endif %}
+  {% assign exclude_list = exclude | split: " " %}
+  <section class="frame explore" aria-labelledby="explore-heading">
+    <div class="g">
+      <div class="cell explore-head"><h2 id="explore-heading">Keep exploring</h2></div>
+      <div class="{{ second_color }}" aria-hidden="true"></div>
+      <div class="explore-cards" data-explore data-exclude="{{ exclude_rel | escape }}" data-current="{{ page.url | relative_url | escape }}"></div>
+      <noscript>
+        {% assign shown = 0 %}
+        {% for c in all_cats %}
+          {% if shown < 3 %}
+            {% assign c_color = cat_colors[forloop.index0] %}
+            {% assign c_posts = site.categories[c] | sort: "date" | reverse %}
+            {% for p in c_posts %}
+              {% unless exclude_list contains p.url %}
+                {% include item.html post=p color=c_color lazy=true %}
+                {% assign shown = shown | plus: 1 %}
+                {% break %}
+              {% endunless %}
+            {% endfor %}
+          {% endif %}
+        {% endfor %}
+      </noscript>
+    </div>
+  </section>
+
+  <footer class="site-footer"><span class="small-print">&copy; {{ site.time | date: '%Y' }} dewei.sg</span></footer>
 </div>
 
-{% assign category_name = page.categories | first %}
-{% assign max_related_posts = 3 %}
-{% if category_name %}
-  {% assign same_category_posts = site.categories[category_name]
-    | where_exp: "p", "p.url != page.url" %}
-  {% assign related_posts = same_category_posts | sample: max_related_posts %}
-{% else %}
-  {% assign related_posts = "" | split: "" %}
-{% endif %}
+<template id="explore-card">
+  <a class="item" href="">
+    <span class="pic"><img src="" alt="" loading="lazy" decoding="async"><span class="mini" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3.5 1.5v11l9-5.5z" fill="currentColor"></path></svg></span></span>
+    <span class="t"></span>
+    <span class="bar" aria-hidden="true"></span>
+  </a>
+</template>
 
-{% if related_posts.size > 0 %}
-<div class="related">
-  <h2>Keep Exploring</h2>
-  <ul class="related-posts">
-    {% for post in related_posts %}
-      <li>
-        <h3>
-          <a href="{{ site.baseurl }}{{ post.url }}">
-            {{ post.title }}
-          </a>
-        </h3>
-      </li>
-    {% endfor %}
-  </ul>
-</div>
-{% endif %}
+{% include memories-data.html %}

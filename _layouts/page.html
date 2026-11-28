@@ -1,8 +1,18 @@
 ---
 layout: default
 ---
-
-<div class="page">
-  <h1 class="page-title">{{ page.title }}</h1>
-  {{ content }}
+<div class="wrap wrap--narrow">
+  <article class="frame">
+    <div class="g page-grid">
+      <div class="cell page-cell rise">
+        <h1>{{ page.title }}</h1>
+        {{ content }}
+      </div>
+      <div class="g page-side">
+        <div class="red paintD" style="animation-delay: .15s"></div>
+        <div class="yellow paint" style="animation-delay: .35s"></div>
+      </div>
+    </div>
+  </article>
+  <footer class="site-footer"><span class="small-print">&copy; {{ site.time | date: '%Y' }} dewei.sg</span></footer>
 </div>

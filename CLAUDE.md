@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is `dewei84.github.io`, a GitHub Pages site with two distinct kinds of content living side by side:
 
-1. **A Jekyll family-memories blog** (site root) — built on the [Lanyon](https://github.com/poole/lanyon) theme (a [Poole](https://github.com/poole/poole) child theme), publishing short posts (mostly a video + a caption) about the author's family.
+1. **A Jekyll family-memories blog** (site root) — a custom theme called "Composition", inspired by Piet Mondrian: one black grid with paper cells and red/yellow/blue colour blocks (Together = red, Chloe = yellow, Brian = blue), square corners, Archivo font, light and dark modes. It publishes short posts (mostly a video + a caption) about the author's family.
 2. **Standalone single-page project apps** under `projects/` — self-contained HTML/CSS/JS pages unrelated to Jekyll, each its own mini-project with independent styling and no shared build system.
 
 The site is served at `https://dewei.sg` (see `CNAME`) via GitHub Pages' native Jekyll build — there is no CI workflow and no committed `Gemfile`/`Gemfile.lock` (both are gitignored), so it relies on GitHub Pages' default Jekyll/gem versions rather than a pinned Bundler setup.
@@ -29,21 +29,21 @@ There are no build/lint/test commands to run — verify changes by serving the s
 ### Jekyll blog (site root)
 
 - `_config.yml` — site settings (title, tagline, `baseurl`, `permalink: pretty`, `paginate: 5`, author info, `jekyll-paginate` plugin).
-- `_layouts/default.html` — outer HTML shell: includes `head.html`, renders the masthead/title, wraps `{{ content }}`, and a footer. All other layouts extend this one.
-- `_layouts/page.html` — for standalone pages (`layout: page` front-matter), e.g. `about.md`.
-- `_layouts/post.html` — for blog posts: renders the post title/content, then a "Keep Exploring" section of up to 3 related posts sampled from the same `categories`.
-- `_includes/head.html` — `<head>` contents: fonts, stylesheet links (`public/css/{poole,syntax,lanyon,custom}.css`), Open Graph meta tags (auto-derived poster image/description for posts by parsing content), favicon, RSS `<link>`, and the Simple Analytics script tag.
-- `_includes/sidebar.html` — collapsible nav drawer; auto-populates a link for every page whose front-matter has `layout: page` (sorted by URL), plus a hardcoded Home link.
-- `index.html` (`layout: default`) — the homepage. Groups posts by `categories` and renders them under section headings, with `category_order = "Together,Chloe,Brian"` forced first, followed by any other categories alphabetically.
+- `_layouts/default.html` — outer HTML shell: includes `head.html`, a skip link, the header, `<main>{{ content }}</main>`, and `public/js/memories.js`. Post and page layouts get a header with an "All memories" back link; the homepage gets the Together/Chloe/Brian/About nav. Both have the light/dark toggle (`_includes/theme-toggle.html`).
+- `_layouts/page.html` — for standalone pages (`layout: page` front-matter), e.g. `about.md`, `404.md`.
+- `_layouts/post.html` — the video page: title cell + colour blocks, the video with its caption (content after `</video>`), Previous/Next within the same category (Previous = older, Next = newer), and "Keep exploring" (filled in the browser; `<noscript>` fallback = newest other post from each category).
+- `_includes/head.html` — `<head>` contents: an inline script that applies the saved theme (`localStorage` key `memories-theme`) and adds the `js` class to `<html>`, Google Fonts (Archivo), `public/css/composition.css`, Open Graph meta tags (auto-derived poster image/description for posts by parsing content), favicon, RSS `<link>`, and the Simple Analytics script tag.
+- `_includes/categories.html` — sets `all_cats` (Together, Chloe, Brian first, then any other categories alphabetically) and `cat_colors` (red, yellow, blue by position). `_includes/poster.html` extracts a post's `poster="..."` URL; `_includes/item.html` renders a poster + title card; `_includes/memories-data.html` writes every post as JSON (`#memories-data`) for the browser script.
+- `index.html` (`layout: default`) — the homepage: hero (title, tagline, three floating photos, latest memory), then one grid per category, newest first, poster + title only. Spare grid cells are filled with colour blocks. On phones the categories become tabs.
 - `_posts/` — one Markdown file per memory, named `YYYY-MM-DD-slug.md`. Post front-matter is minimal: `layout: post`, `title`, `categories` (a single category, currently one of `Brian`, `Chloe`, or `Together`). Body content starts with `<!--more-->` (the excerpt separator) followed by an embedded `<video>` (hosted on an external S3 bucket, `poster` attribute set to a matching thumbnail) and a short caption. Follow this exact pattern for new posts.
-- `about.md`, `404.md` — standalone pages using `layout: page`/`layout: default` respectively.
+- `about.md`, `404.md` — standalone pages using `layout: page`.
 - `atom.xml` — RSS/Atom feed template (`layout: null`), iterates `site.posts`.
-- `public/css/` — `poole.css` and `lanyon.css` are the vendored theme styles (avoid editing unless updating the theme itself); `custom.css` holds this site's own dark-theme overrides (colors, fonts, spacing) and is the right place for visual tweaks; `syntax.css` is for code-block highlighting.
-- `public/js/script.js` — the only site JS: toggles the sidebar drawer via a checkbox hack and closes it on outside clicks.
+- `public/css/composition.css` — the whole theme. Colours are CSS tokens on `:root`, redefined for dark mode under `prefers-color-scheme: dark` (unless `data-theme="light"`) and under `[data-theme="dark"]`. Dark mode grid lines are `#F4F1EA`. Keep corners square.
+- `public/js/memories.js` — the only site JS: theme toggle, a random poster per category for the homepage's floating photos (no-JS fallback = newest poster per category), "Keep exploring" picks (mixes categories, skips the current video and its Previous/Next, favours videos not yet opened on this device via `localStorage` key `memories-watched`), and the phone category tabs.
 
 **Adding a new post**: create `_posts/YYYY-MM-DD-descriptive-slug.md` with `layout: post`, a `title`, and a single `categories` value; keep the `<!--more-->` + `<video poster="...">` + caption structure used by existing posts unless the post has no video.
 
-**Adding a new top-level page**: add a `.md` file with `layout: page` front-matter at the repo root — it will automatically appear in the sidebar nav (see `_includes/sidebar.html`) without further wiring.
+**Adding a new top-level page**: add a `.md` file with `layout: page` front-matter at the repo root. The nav links are hardcoded in `_layouts/default.html`, so add a link there if the page should appear in the nav.
 
 ### Standalone project pages (`projects/`)
 

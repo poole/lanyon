@@ -1,0 +1,3 @@
+{%- comment -%}Prints the poster URL of include.post (taken from its <video poster="...">), or nothing.{%- endcomment -%}
+{%- assign _poster_parts = include.post.content | split: 'poster="' -%}
+{%- if _poster_parts.size > 1 -%}{{ _poster_parts[1] | split: '"' | first | strip }}{%- endif -%}
